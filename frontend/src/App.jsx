@@ -1,16 +1,19 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './auth.jsx';
 import { ROLE_LABELS } from './lib/shipments.js';
 import { Loading } from './components/ui.jsx';
-import LoginPage from './pages/LoginPage.jsx';
-import RegisterPage from './pages/RegisterPage.jsx';
-import DashboardPage from './pages/DashboardPage.jsx';
-import ShipmentsPage from './pages/ShipmentsPage.jsx';
-import ShipmentFormPage from './pages/ShipmentFormPage.jsx';
-import ShipmentPage from './pages/ShipmentPage.jsx';
-import ScanPage from './pages/ScanPage.jsx';
-import CatalogPage from './pages/CatalogPage.jsx';
-import MonitoringPage from './pages/MonitoringPage.jsx';
+
+// Страницы грузятся отдельными файлами: сканер с библиотекой камеры не попадает в первый бандл.
+const LoginPage = lazy(() => import('./pages/LoginPage.jsx'));
+const RegisterPage = lazy(() => import('./pages/RegisterPage.jsx'));
+const DashboardPage = lazy(() => import('./pages/DashboardPage.jsx'));
+const ShipmentsPage = lazy(() => import('./pages/ShipmentsPage.jsx'));
+const ShipmentFormPage = lazy(() => import('./pages/ShipmentFormPage.jsx'));
+const ShipmentPage = lazy(() => import('./pages/ShipmentPage.jsx'));
+const ScanPage = lazy(() => import('./pages/ScanPage.jsx'));
+const CatalogPage = lazy(() => import('./pages/CatalogPage.jsx'));
+const MonitoringPage = lazy(() => import('./pages/MonitoringPage.jsx'));
 
 const NAV = [
   { to: '/', label: 'Сводка', end: true },
@@ -53,7 +56,11 @@ function RequireAuth({ children }) {
   const location = useLocation();
   if (!ready) return <div className="center-screen"><Loading text="Восстанавливаем сессию…" /></div>;
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
-  return <Layout>{children}</Layout>;
+  return (
+    <Layout>
+      <Suspense fallback={<Loading text="Загрузка раздела…" />}>{children}</Suspense>
+    </Layout>
+  );
 }
 
 function NotFound() {
@@ -65,11 +72,15 @@ function NotFound() {
   );
 }
 
+function PublicPage({ children }) {
+  return <Suspense fallback={<div className="center-screen"><Loading text="Загрузка раздела…" /></div>}>{children}</Suspense>;
+}
+
 export default function App() {
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/login" element={<PublicPage><LoginPage /></PublicPage>} />
+      <Route path="/register" element={<PublicPage><RegisterPage /></PublicPage>} />
       <Route path="/" element={<RequireAuth><DashboardPage /></RequireAuth>} />
       <Route path="/shipments" element={<RequireAuth><ShipmentsPage /></RequireAuth>} />
       <Route path="/shipments/new" element={<RequireAuth><ShipmentFormPage /></RequireAuth>} />

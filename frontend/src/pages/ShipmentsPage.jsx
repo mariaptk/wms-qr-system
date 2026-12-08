@@ -26,7 +26,8 @@ export default function ShipmentsPage() {
     page: Number(params.get('page') || 1),
   };
   const overdueOnly = params.get('overdue') === '1';
-  const search = useDebounced(filters.search);
+  // Поле и адресная строка меняются на каждый символ, запрос к API — только после паузы.
+  const search = useDebounced(filters.search, 300);
 
   // «Просроченные» — не отдельный фильтр API: это открытые статусы с датой до сегодняшней.
   const query = overdueOnly

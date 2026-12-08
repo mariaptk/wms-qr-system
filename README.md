@@ -12,30 +12,26 @@
 
 ## Ссылки
 
-> Заполняются после деплоя: замените значения в угловых скобках на свои.
+Ветка контрольной — `kr22`.
 
 | Что | Ссылка |
 |---|---|
-| Приложение (фронтенд) | <https://ВАШ-ПРОЕКТ.vercel.app> |
-| API (бэкенд) | <https://ВАШ-СЕРВИС.onrender.com> |
-| Проверка доступности | <https://ВАШ-СЕРВИС.onrender.com/health> |
-| Дашборд метрик сервера | <https://ВАШ-СЕРВИС.onrender.com/status> |
-| Swagger | <https://ВАШ-СЕРВИС.onrender.com/api-docs> |
-| Статус-страница UptimeRobot | <https://stats.uptimerobot.com/ВАШ-ID> |
-| Heartbeat (Healthchecks.io) | <https://healthchecks.io/projects/ВАШ-ПРОЕКТ/checks/> |
-| Ошибки (Sentry) | <https://ВАША-ОРГАНИЗАЦИЯ.sentry.io/issues/> |
-| Логи (Better Stack) | <https://telemetry.betterstack.com/> → источник `wms-api` |
+| Репозиторий, ветка `kr22` | <https://github.com/mariaptk/wms-qr-system/tree/kr22> |
+| Приложение (фронтенд, Vercel) | <https://wms-qr-system.vercel.app> |
+| API (бэкенд, Render) | <https://wms-api-pai4.onrender.com> |
+| Проверка доступности | <https://wms-api-pai4.onrender.com/health> |
+| Дашборд метрик сервера | <https://wms-api-pai4.onrender.com/status> |
+| Swagger | <https://wms-api-pai4.onrender.com/api-docs> |
 | Сборки (GitHub Actions) | <https://github.com/mariaptk/wms-qr-system/actions> |
-| Уведомления (Telegram-бот) | <https://t.me/ИМЯ_ВАШЕГО_БОТА> |
 
-Контакт для уведомлений: Telegram-бот `@ИМЯ_ВАШЕГО_БОТА` присылает статус каждой сборки (GitHub Actions), старт сервера и ошибки 5xx (бэкенд). О падении сервера сообщает `@HealthchecksBot` в тот же чат.
+Адреса панелей UptimeRobot, Healthchecks.io, Sentry, Better Stack и имя Telegram-бота в репозиторий не копируются.
 
 Демо-учётные записи (создаются командой `npm run seed:demo`):
 
 | Роль | Email | Пароль |
 |---|---|---|
 | Администратор | значение `ADMIN_EMAIL` | значение `ADMIN_PASSWORD` |
-| Старший смены (`moderator`) | `senior@example.com` | значение `DEMO_PASSWORD` (по умолчанию `Sklad2026!`) |
+| Старший смены (`moderator`) | `senior@example.com` | значение `DEMO_PASSWORD`, в репозиторий не записывается |
 | Кладовщик (`user`) | `ivanova@example.com`, `petrov@example.com` | то же |
 
 ## Работы по ветке
@@ -45,6 +41,7 @@
 | `ipr21` | ИПР1 «Безопасный REST API» | пользователи и роли, JWT и refresh-cookie, CSRF, блокировка входа, лимиты, аудит, товары и ячейки хранения |
 | `kr21` | КР1 «Серверная разработка» | отгрузки с QR-кодами: CRUD, статусы, поиск по QR, картинка для этикетки, фильтры, статистика, коллекция Postman |
 | `ipr22` | ИПР2 «Деплой и мониторинг» | фронтенд, CI/CD, деплой, `/health`, `/metrics`, `/status`, Sentry, Better Stack, Telegram, демо-данные |
+| `kr22` | Контрольная «Интеграция клиентской и серверной частей, оптимизация и деплой» | список, карточка и форма отгрузки, debounce поиска, ленивая загрузка страниц |
 
 ## Возможности
 
@@ -83,12 +80,14 @@ CREATE DATABASE wms_test OWNER wms;
 ```bash
 git clone https://github.com/mariaptk/wms-qr-system.git
 cd wms-qr-system
-git checkout ipr22
+git checkout kr22
 npm install
 cp .env.example .env          # Windows: copy .env.example .env
 npm run seed:demo             # таблицы, администратор и демо-данные
-npm run dev                   # http://localhost:3000
+npm start                     # http://localhost:3000
 ```
+
+`npm run dev` в корне запускает тот же сервер с автоперезапуском. Для контрольной достаточно `npm start`.
 
 В `.env` обязательно задаются `DATABASE_URL`, `JWT_SECRET` и `JWT_REFRESH_SECRET` (два разных значения не короче 32 символов), `ADMIN_EMAIL` и `ADMIN_PASSWORD`. Секрет можно сгенерировать так:
 
@@ -101,11 +100,16 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```bash
 cd frontend
 npm install
-cp .env.example .env.local    # Windows: copy .env.example .env.local
+cp .env.example .env          # Windows: copy .env.example .env
+```
+
+В `frontend/.env` должна быть строка `VITE_API_URL=http://localhost:3000`. Она уже есть в `.env.example`.
+
+```bash
 npm run dev                   # http://localhost:5173
 ```
 
-Откройте <http://localhost:5173> и войдите администратором или демо-сотрудником.
+Откройте <http://localhost:5173> и войдите как `ivanova@example.com`. Пароль в репозиторий не записывается.
 
 ## Заполнение базы данных
 
@@ -172,15 +176,15 @@ Settings → Secrets and variables → Actions:
 | `TELEGRAM_BOT_TOKEN` | secret | @BotFather → `/newbot` |
 | `TELEGRAM_CHAT_ID` | secret | @userinfobot → поле `Id` |
 | `SENTRY_AUTH_TOKEN` | secret, необязательно | Sentry → Settings → Auth Tokens (загрузка source maps фронтенда) |
-| `BACKEND_URL` | variable | `https://ВАШ-СЕРВИС.onrender.com` |
-| `FRONTEND_URL` | variable | `https://ВАШ-ПРОЕКТ.vercel.app` |
+| `BACKEND_URL` | variable | `https://wms-api-pai4.onrender.com` |
+| `FRONTEND_URL` | variable | `https://wms-qr-system.vercel.app` |
 | `SENTRY_ORG`, `SENTRY_FRONTEND_PROJECT` | variable, необязательно | slug организации и проекта React в Sentry |
 
 ## Деплой с нуля
 
 1. **Neon.** Зарегистрируйтесь на <https://neon.tech> через GitHub, создайте проект `wms` (регион Frankfurt), скопируйте строку подключения из Connection Details.
-2. **Render.** <https://render.com> → New → Blueprint → репозиторий `wms-qr-system`, ветка `ipr22`. Render прочитает [`render.yaml`](render.yaml) и попросит значения: `DATABASE_URL` из Neon, `CORS_ORIGINS` — адрес фронтенда на Vercel (пока можно `http://localhost:5173`, после шага 3 поменять), остальные можно оставить пустыми и заполнить позже. Скопируйте адрес сервиса `https://….onrender.com` и Deploy Hook (Settings).
-3. **Vercel.** <https://vercel.com> → Add New → Project → импорт репозитория, **Root Directory: `frontend`**, Framework: Vite. В Environment Variables добавьте `VITE_API_URL` = адрес Render (и `VITE_SENTRY_DSN`, когда появится). Deploy. Затем впишите адрес `https://….vercel.app` в `CORS_ORIGINS` на Render.
+2. **Render.** <https://render.com> → New → Blueprint → репозиторий `wms-qr-system`. В [`render.yaml`](render.yaml) указана ветка `ipr22`, автодеплой по push выключен. Сервис: <https://wms-api-pai4.onrender.com>. Render попросит значения: `DATABASE_URL` из Neon, `CORS_ORIGINS` — `https://wms-qr-system.vercel.app` (пока фронтенда нет, можно временно `http://localhost:5173`). Секреты в репозиторий не записываются.
+3. **Vercel.** <https://vercel.com> → Add New → Project → импорт репозитория, **Root Directory: `frontend`**, Framework: Vite. В Environment Variables добавьте `VITE_API_URL` = `https://wms-api-pai4.onrender.com`. Сайт: <https://wms-qr-system.vercel.app>. Автодеплой Git у Vercel выключен (`frontend/vercel.json`), выкладку делает GitHub Actions. Код этой контрольной лежит в ветке `kr22`. Workflow деплоя запускается при push в `main` или `ipr22`.
 4. **База.** Заполните production-базу командой из раздела «Заполнение базы данных».
 5. **GitHub.** Добавьте секреты и переменные из таблицы выше. Сделайте push в `ipr22` — workflow протестирует, задеплоит и пришлёт сообщение в Telegram.
 
