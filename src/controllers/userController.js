@@ -3,6 +3,7 @@ const { AppError } = require('../utils/errors');
 const { toSafeUser, toAdminUser } = require('../utils/user');
 const { logSecurity } = require('../utils/logger');
 const { writeAudit } = require('../services/auditService');
+const { recordAccessDenied } = require('../services/eventLog');
 
 async function list(req, res) {
   const { page, limit } = req.validQuery;
@@ -27,6 +28,12 @@ async function getById(req, res) {
       path: req.originalUrl,
       requestId: req.id,
     });
+    await recordAccessDenied(req, {
+      reason: 'forbidden_resource',
+      resource: 'user',
+      resourceId: req.params.id,
+      path: req.originalUrl,
+    });
     throw new AppError(403, 'Недостаточно прав для доступа к чужому ресурсу');
   }
 
@@ -44,6 +51,12 @@ async function update(req, res) {
       ip: req.ip,
       path: req.originalUrl,
       requestId: req.id,
+    });
+    await recordAccessDenied(req, {
+      reason: 'forbidden_resource',
+      resource: 'user',
+      resourceId: req.params.id,
+      path: req.originalUrl,
     });
     throw new AppError(403, 'Недостаточно прав для доступа к чужому ресурсу');
   }

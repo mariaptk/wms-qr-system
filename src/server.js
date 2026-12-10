@@ -2,6 +2,7 @@ const Sentry = require('./instrument');
 const app = require('./app');
 const config = require('./config/env');
 const { sequelize } = require('./models');
+const { closeMongo } = require('./services/eventLog');
 const { syncSchema } = require('./config/schema');
 const { logger, flushLogs } = require('./utils/logger');
 const { warmDummyHash } = require('./services/authService');
@@ -35,6 +36,7 @@ async function start() {
     stopHeartbeat();
     server.close();
     await sequelize.close();
+    await closeMongo();
     await flushAll();
     process.exit(0);
   }

@@ -12,6 +12,7 @@ const {
 } = require('../constants/shipments');
 const { today } = require('../utils/dates');
 const { writeAudit } = require('../services/auditService');
+const { recordEvent, recordAccessDenied } = require('../services/eventLog');
 
 const EDITABLE_FIELDS = [
   'orderNumber',
@@ -51,7 +52,7 @@ async function assertOrderNumberFree(orderNumber, exceptId) {
 /**
  * Менять карточку может её автор; старший смены и администратор — любую.
  */
-function assertCanEdit(shipment, req) {
+async function assertCanEdit(shipment, req) {
   const isAuthor = shipment.createdBy === req.user.id;
   if (isAuthor || ROLE_RANK[req.user.role] >= ROLE_RANK.moderator) return;
 
@@ -64,6 +65,12 @@ function assertCanEdit(shipment, req) {
     path: req.originalUrl,
     ip: req.ip,
     requestId: req.id,
+  });
+  await recordAccessDenied(req, {
+    reason: 'forbidden_resource',
+    resource: 'shipment',
+    resourceId: shipment.id,
+    path: req.originalUrl,
   });
   throw new AppError(403, 'Изменять отгрузку может только её автор или администратор');
 }
@@ -184,12 +191,21 @@ async function create(req, res) {
     qrCode: newQrCode(),
     createdBy: req.user.id,
   });
+  await recordEvent({
+    action: 'shipment.created',
+    userId: req.user.id,
+    entity: 'shipment',
+    entityId: shipment.id,
+    details: { orderNumber: shipment.orderNumber, status: shipment.status },
+    ip: req.ip,
+    userAgent: req.get('user-agent'),
+  });
   res.status(201).json({ data: shipment });
 }
 
 async function replace(req, res) {
   const shipment = await findShipment(req.params.id);
-  assertCanEdit(shipment, req);
+  await assertCanEdit(shipment, req);
   if (!SHIPMENT_OPEN_STATUSES.includes(shipment.status)) {
     throw new AppError(409, `Отгрузку в статусе ${shipment.status} изменить нельзя`);
   }
@@ -215,6 +231,15 @@ async function changeStatus(req, res) {
   shipment.status = to;
   if (to === 'shipped') shipment.shippedAt = new Date();
   await shipment.save();
+  await recordEvent({
+    action: 'shipment.status_changed',
+    userId: req.user.id,
+    entity: 'shipment',
+    entityId: shipment.id,
+    details: { orderNumber: shipment.orderNumber, from, to },
+    ip: req.ip,
+    userAgent: req.get('user-agent'),
+  });
   res.json({ data: shipment });
 }
 

@@ -75,6 +75,8 @@ CREATE DATABASE wms OWNER wms;
 CREATE DATABASE wms_test OWNER wms;
 ```
 
+PostgreSQL остаётся источником данных: пользователи, товары, ячейки и отгрузки. MongoDB по адресу `MONGODB_URI` хранит только журнал событий — вход, создание отгрузки, смену статуса и отказ в доступе. Если переменная пустая или MongoDB не отвечает, то же событие пишется в таблицу `audit_logs` PostgreSQL, а запрос пользователя не прерывается.
+
 ### 2. Бэкенд
 
 ```bash
@@ -283,7 +285,7 @@ src/
   models/          User, Session, Shipment, Product, StorageLocation, AuditLog
   middleware/      аутентификация, роли, валидация, лимиты, защита, журнал запросов, ошибки
   validators/      схемы Joi
-  services/        аутентификация, аудит, метрики, проверка базы, Telegram
+  services/        аутентификация, аудит, журнал событий (MongoDB), метрики, проверка базы, Telegram
   controllers/     обработчики маршрутов
   routes/          маршруты, в том числе monitoring.js (/health, /metrics, /status)
   views/status.html  страница метрик

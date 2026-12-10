@@ -1,5 +1,6 @@
 const { Session } = require('../models');
 const authService = require('../services/authService');
+const { recordEvent } = require('../services/eventLog');
 const { toSafeUser } = require('../utils/user');
 const { setAuthCookies, clearAuthCookies } = require('../utils/cookies');
 
@@ -30,6 +31,15 @@ async function login(req, res) {
     userAgent: req.get('user-agent'),
   });
   setAuthCookies(res, result.refreshToken, result.csrfToken);
+  await recordEvent({
+    action: 'auth.login',
+    userId: result.user.id,
+    entity: 'user',
+    entityId: result.user.id,
+    details: { email: result.user.email },
+    ip: req.ip,
+    userAgent: req.get('user-agent'),
+  });
   res.json({ data: tokenResponse(result) });
 }
 

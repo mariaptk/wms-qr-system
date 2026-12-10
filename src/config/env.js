@@ -51,6 +51,8 @@ module.exports = {
   port: readInt('PORT', 3000),
   databaseUrl,
   databaseSsl: process.env.DATABASE_SSL === 'true',
+  // Пустая строка — журнал событий сразу пишется в PostgreSQL, без попытки подключения.
+  mongodbUri: (process.env.MONGODB_URI || '').trim(),
   trustProxy: process.env.TRUST_PROXY === 'true',
   jwt: {
     accessSecret,
