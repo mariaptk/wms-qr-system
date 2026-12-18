@@ -1,0 +1,19 @@
+{
+  "name": "wms-qr-e2e",
+  "private": true,
+  "version": "0.3.0",
+  "description": "UI-автотесты WMS (Playwright + Page Object Model)",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "dotenv": "^17.2.3"
+  }
+}
