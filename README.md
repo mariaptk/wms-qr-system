@@ -42,6 +42,7 @@
 | `kr21` | КР1 «Серверная разработка» | отгрузки с QR-кодами: CRUD, статусы, поиск по QR, картинка для этикетки, фильтры, статистика, коллекция Postman |
 | `ipr22` | ИПР2 «Деплой и мониторинг» | фронтенд, CI/CD, деплой, `/health`, `/metrics`, `/status`, Sentry, Better Stack, Telegram, демо-данные |
 | `kr22` | Контрольная «Интеграция клиентской и серверной частей, оптимизация и деплой» | список, карточка и форма отгрузки, debounce поиска, ленивая загрузка страниц |
+| `kurs` / ЛР4 | Лабораторная №4 «UI-автотесты (POM)» | каталог `e2e/` (Playwright + Page Object Model), отчёт `reports/lab4-report.md` |
 
 ## Возможности
 
@@ -112,6 +113,23 @@ npm run dev                   # http://localhost:5173
 ```
 
 Откройте <http://localhost:5173> и войдите как `ivanova@example.com`. Пароль в репозиторий не записывается.
+
+### 4. UI-автотесты (ЛР4, Playwright + POM)
+
+Каталог [`e2e/`](e2e/) содержит автотесты формы «Новая отгрузка» по Page Object Model: `BasePage`, страницы входа/списка/формы и 4 сценария из ЛР2 (1 позитивный + 3 негативных).
+
+```bash
+# «Разбудить» API на Render (free tier засыпает)
+curl -sS https://wms-api-pai4.onrender.com/health
+
+cd e2e
+npm install
+npx playwright install chromium   # один раз на машине
+cp .env.example .env              # задайте E2E_PASSWORD (= DEMO_PASSWORD при seed:demo)
+npm test                          # или из корня: npm run test:e2e
+```
+
+По умолчанию тесты идут на `https://wms-qr-system.vercel.app`. Для локального стенда в `e2e/.env` укажите `E2E_BASE_URL=http://localhost:5173`. Пароль в git не коммитьте.
 
 ## Заполнение базы данных
 
